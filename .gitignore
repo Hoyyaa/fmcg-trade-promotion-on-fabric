@@ -1,3 +1,11 @@
-.venv/
 data/
 .venv/
+
+# dbt
+target/
+dbt_packages/
+logs/
+
+# Bí mật
+profiles.yml
+.env
