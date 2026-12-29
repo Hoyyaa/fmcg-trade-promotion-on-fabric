@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: Raw Dunnhumby files, loaded by PySpark. Every column is text, except WEEK_NO.
+    database: lh_bronze
+    schema: dbo
+    tables:
+      - name: transaction_data
+        description: One row per product in one basket.

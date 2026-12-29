@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: stg_transactions
+    description: One row per product in one basket (basket_id + product_id). Loaded week by week.
+    columns:
+      - name: household_key
+        description: Household that bought the product.
+        data_tests: [not_null]
+      - name: basket_id
+        description: One shopping trip.
+        data_tests: [not_null]
+      - name: product_id
+        data_tests: [not_null]
+      - name: store_id
+        data_tests: [not_null]
+      - name: trans_day
+        description: Day number in the source, 1 to 711.
+      - name: week_no
+        description: Week number in the source, 1 to 102. A new load replaces the whole week.
+        data_tests: [not_null]
+      - name: sale_date
+        description: Calendar date of trans_day. Day 1 is the var day_1_date.
+      - name: trans_time
+        description: Time of sale as HHMM text, so leading zeros stay.
+      - name: quantity
+        description: Units bought. Not an item count for fuel.
+      - name: sales_value
+        description: Dollars the retailer receives.
+      - name: retail_disc
+        description: Loyalty card discount, normally negative.
+      - name: coupon_disc
+        description: Manufacturer coupon, zero or negative.
+      - name: coupon_match_disc
+        description: Extra discount when the retailer matches the coupon, zero or negative.
+      - name: _load_ts
+        description: When Bronze loaded the row. The next run uses it to find new weeks.

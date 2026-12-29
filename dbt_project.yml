@@ -17,6 +17,17 @@ clean-targets:
   - "dbt_packages"
 
 
+vars:
+  # calendar date of DAY 1, the source data has no real dates
+  day_1_date: '2025-01-22'
+
 models:
   fabric_dbt_project:
-    +materialized: view   
+    +materialized: view
+    # folders follow dbt, schemas follow Medallion
+    staging:
+      +schema: silver
+    intermediate:
+      +schema: silver
+    marts:
+      +schema: gold
