@@ -35,3 +35,125 @@ models:
         description: Extra discount when the retailer matches the coupon, zero or negative.
       - name: _load_ts
         description: When Bronze loaded the row. The next run uses it to find new weeks.
+
+  - name: stg_promotions
+    description: >
+      One source row of causal_data: promotion codes of a product in a store and week.
+      Some product_id + store_id + week_no keys repeat with different codes, and all rows are kept.
+      Loaded week by week.
+    columns:
+      - name: product_id
+        data_tests: [not_null]
+      - name: store_id
+        data_tests: [not_null]
+      - name: week_no
+        description: Week number in the source. A new load replaces the whole week.
+        data_tests: [not_null]
+      - name: display_code
+        description: Place in the store, as in the source. 0 means no display.
+      - name: mailer_code
+        description: Place in the printed ad, as in the source. 0 means not in the ad.
+      - name: _load_ts
+        description: When Bronze loaded the row. The next run uses it to find new weeks.
+
+  - name: stg_products
+    description: One row per product (product_id). Blank text stays blank, as in the source.
+    columns:
+      - name: product_id
+        data_tests: [not_null, unique]
+      - name: manufacturer
+        description: Manufacturer code, the source has no names. Use it to compare companies.
+      - name: department
+        description: Broadest product group. Blank for 15 products.
+      - name: brand
+        description: National or Private (the retailer's own brand).
+      - name: commodity_desc
+        description: Product group inside the department. Blank for 15 products.
+      - name: sub_commodity_desc
+        description: Narrowest product group. Blank for 15 products.
+      - name: curr_size_of_product
+        description: Package size as free text, like 16 OZ. Blank for about a third of products.
+      - name: _load_ts
+        description: When Bronze loaded the row.
+
+  - name: stg_households
+    description: One row per household with known demographics (household_key), 801 of the 2,500 households.
+    columns:
+      - name: household_key
+        data_tests: [not_null, unique]
+      - name: age_desc
+        description: Age group, 19-24 to 65+.
+      - name: marital_status_code
+        description: Marital status code (A, B, U). Meaning of each code not confirmed.
+      - name: income_desc
+        description: Income band, Under 15K to 250K+.
+      - name: homeowner_desc
+        description: Homeowner or renter, Unknown for some households.
+      - name: hh_comp_desc
+        description: Household make-up, like 2 Adults No Kids. Unknown for some households.
+      - name: household_size_desc
+        description: Number of people, 1 to 5+.
+      - name: kid_category_desc
+        description: Number of children, 1, 2, 3+ or None/Unknown.
+      - name: _load_ts
+        description: When Bronze loaded the row.
+
+  - name: stg_campaigns
+    description: One row per campaign (campaign_id).
+    columns:
+      - name: campaign_id
+        data_tests: [not_null, unique]
+      - name: campaign_type
+        description: TypeA, TypeB or TypeC. DESCRIPTION in the source.
+      - name: start_day
+        description: First day number, as in the source.
+      - name: end_day
+        description: Last day number, as in the source.
+      - name: start_date
+        description: Calendar date of start_day. Day 1 is the var day_1_date.
+      - name: end_date
+        description: Calendar date of end_day. Day 1 is the var day_1_date.
+      - name: _load_ts
+        description: When Bronze loaded the row.
+
+  - name: stg_campaign_households
+    description: One row per household that received a campaign (household_key + campaign_id).
+    columns:
+      - name: household_key
+        data_tests: [not_null]
+      - name: campaign_id
+        data_tests: [not_null]
+      - name: campaign_type
+        description: TypeA, TypeB or TypeC. DESCRIPTION in the source.
+      - name: _load_ts
+        description: When Bronze loaded the row.
+
+  - name: stg_coupons
+    description: One row per coupon, product and campaign (coupon_upc + product_id + campaign_id). Fully identical source rows are dropped.
+    columns:
+      - name: coupon_upc
+        data_tests: [not_null]
+      - name: product_id
+        description: Product the coupon applies to. One coupon can cover many products.
+        data_tests: [not_null]
+      - name: campaign_id
+        data_tests: [not_null]
+      - name: _load_ts
+        description: When Bronze loaded the row.
+
+  - name: stg_coupon_redemptions
+    description: One row per coupon used by one household on one day (household_key + redemption_day + coupon_upc + campaign_id).
+    columns:
+      - name: household_key
+        data_tests: [not_null]
+      - name: redemption_day
+        description: Day number in the source.
+        data_tests: [not_null]
+      - name: redemption_date
+        description: Calendar date of redemption_day. Day 1 is the var day_1_date.
+      - name: coupon_upc
+        data_tests: [not_null]
+      - name: campaign_id
+        data_tests: [not_null]
+      - name: _load_ts
+        description: When Bronze loaded the row.

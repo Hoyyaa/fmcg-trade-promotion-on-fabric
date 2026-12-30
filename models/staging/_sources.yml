@@ -8,3 +8,17 @@ sources:
     tables:
       - name: transaction_data
         description: One row per product in one basket.
+      - name: causal_data
+        description: Promotion codes per product, store and week. Some keys repeat with different codes.
+      - name: product
+        description: One row per product.
+      - name: hh_demographic
+        description: One row per household with known demographics.
+      - name: campaign_desc
+        description: One row per campaign.
+      - name: campaign_table
+        description: One row per household in one campaign.
+      - name: coupon
+        description: One row per coupon, product and campaign. Some rows repeat exactly.
+      - name: coupon_redempt
+        description: One row per coupon used by one household on one day.
