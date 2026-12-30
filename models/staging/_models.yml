@@ -75,3 +75,25 @@ models:
         description: Package size as free text, like 16 OZ. Blank for about a third of products.
       - name: _load_ts
         description: When Bronze loaded the row.
+
+  - name: stg_households
+    description: One row per household with known demographics (household_key), 801 of the 2,500 households.
+    columns:
+      - name: household_key
+        data_tests: [not_null, unique]
+      - name: age_desc
+        description: Age group, 19-24 to 65+.
+      - name: marital_status_code
+        description: Marital status code (A, B, U). Meaning of each code not confirmed.
+      - name: income_desc
+        description: Income band, Under 15K to 250K+.
+      - name: homeowner_desc
+        description: Homeowner or renter, Unknown for some households.
+      - name: hh_comp_desc
+        description: Household make-up, like 2 Adults No Kids. Unknown for some households.
+      - name: household_size_desc
+        description: Number of people, 1 to 5+.
+      - name: kid_category_desc
+        description: Number of children, 1, 2, 3+ or None/Unknown.
+      - name: _load_ts
+        description: When Bronze loaded the row.

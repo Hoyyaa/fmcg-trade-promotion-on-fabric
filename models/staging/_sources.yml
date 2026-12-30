@@ -12,3 +12,5 @@ sources:
         description: Promotion codes per product, store and week. Some keys repeat with different codes.
       - name: product
         description: One row per product.
+      - name: hh_demographic
+        description: One row per household with known demographics.
