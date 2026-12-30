@@ -10,3 +10,5 @@ sources:
         description: One row per product in one basket.
       - name: causal_data
         description: Promotion codes per product, store and week. Some keys repeat with different codes.
+      - name: product
+        description: One row per product.

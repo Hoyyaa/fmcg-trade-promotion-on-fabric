@@ -55,3 +55,23 @@ models:
         description: Place in the printed ad, as in the source. 0 means not in the ad.
       - name: _load_ts
         description: When Bronze loaded the row. The next run uses it to find new weeks.
+
+  - name: stg_products
+    description: One row per product (product_id). Blank text stays blank, as in the source.
+    columns:
+      - name: product_id
+        data_tests: [not_null, unique]
+      - name: manufacturer
+        description: Manufacturer code, the source has no names. Use it to compare companies.
+      - name: department
+        description: Broadest product group. Blank for 15 products.
+      - name: brand
+        description: National or Private (the retailer's own brand).
+      - name: commodity_desc
+        description: Product group inside the department. Blank for 15 products.
+      - name: sub_commodity_desc
+        description: Narrowest product group. Blank for 15 products.
+      - name: curr_size_of_product
+        description: Package size as free text, like 16 OZ. Blank for about a third of products.
+      - name: _load_ts
+        description: When Bronze loaded the row.
