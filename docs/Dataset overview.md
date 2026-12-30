@@ -19,7 +19,7 @@ The Complete Journey is two years of grocery purchases by [2,500 households](htt
 
 ## How the files join
 
-*Diagram: Sales, promotions and coupons all meet at the product (8 files and the columns that join them)*
+![Diagram: Sales, promotions and coupons all meet at the product (8 files and the columns that join them)](images/chart-82e367928ff302fb.png)
 
 + hh\_demographic · 1 household · 801 rows
 + campaign\_table · 1 household, 1 campaign · 7,208 rows
@@ -29,7 +29,6 @@ The Complete Journey is two years of grocery purchases by [2,500 households](htt
 + coupon · 1 coupon, 1 product · 124,548 rows
 + causal\_data · 1 product, store, week · 36,786,524 rows
 + product · 1 product · 92,353 rows
-+ Core files for promotion analysis. All row counts are measured on the downloaded files.
 + transaction\_data → hh\_demographic: household\_key
 + campaign\_table → hh\_demographic: household\_key
 + campaign\_table → campaign\_desc: CAMPAIGN
@@ -59,7 +58,7 @@ Each arrow points to the file you look things up in, and its label is the join k
 | `display`, `mailer` | Promotion codes: place in the store, and place in the printed ad |
 | `DEPARTMENT`, `COMMODITY_DESC`, `SUB_COMMODITY_DESC` | Product groups, from broad to narrow |
 | `BRAND` | National brand or the retailer’s own brand |
-| `classification_1` to `classification_5` | Household details with hidden names, such as age or income. Meaning not confirmed |
+| `AGE_DESC`, `MARITAL_STATUS_CODE`, `INCOME_DESC`, `HOMEOWNER_DESC`, `HH_COMP_DESC`, `HOUSEHOLD_SIZE_DESC`, `KID_CATEGORY_DESC` | Household details, in order: age group, marital status, income band, home ownership, household make-up, household size, number of children |
 
 ## Revenue and price
 
@@ -93,23 +92,25 @@ Read both columns as text. The letter A has a different meaning in each. ([Code 
 
 | ID | Issue | Size | Handling in Silver |
 | --- | --- | --- | --- |
-| DQ-01 | `causal_data` repeats a key with different promotion codes | 15,245 keys | Merge into one row per key and keep all codes (proposed) |
+| DQ-01 | `causal_data` repeats a key with different promotion codes | 15,245 keys | Keep every source row in staging, merge into one row per key in the intermediate step |
 | DQ-02 | Fuel and miscellaneous lines have a huge `QUANTITY` | 23,135 lines above 100 units, about 7.5% of sales | Flag, exclude from uplift |
 | DQ-03 | Sales in weeks or stores without promotion data | 109,175 lines, $340,318 or 4.22% of sales | Label “unknown”, not “no promotion” (proposed) |
 | DQ-04 | `QUANTITY` is 0 | 14,466 lines | Flag, unit price = NULL |
 | DQ-05 | `SALES_VALUE` is 0 but quantity is not | 4,451 lines | Flag, keep |
 | DQ-06 | `RETAIL_DISC` is positive | 36 lines | Flag, keep |
-| DQ-07 | `DEPARTMENT` is blank | 15 products | Set to “Unknown” |
+| DQ-07 | `DEPARTMENT` is blank | 15 products | Keep blank in staging, set to “Unknown” in `dim_product` (Gold) |
 | DQ-08 | Identical rows in `coupon` | 1,824 keys | Remove duplicates |
 
 **DQ-03 in detail.** Most of the gap comes from weeks without promotion data (2.70% of sales), then from the 467 stores without it (1.45%). Those stores are tiny: median sales of $60 each, against $65,691 for the 115 covered stores. A few covered stores also miss some weeks (87 lines), so check coverage by store and week, not with a store list. Why this data is missing is unknown (to confirm with the client).
 
 ## Still open
 
-- [ ] Confirm the DQ-01 and DQ-03 rules
+- [ ] Confirm the DQ-03 rule
 - [ ] Confirm the uplift scope: weeks 17 to 101, 115 stores, no fuel (proposed)
-- [ ] Confirm the calendar: DAY 1 = Wednesday 2024-01-03 (proposed)
-- [ ] Look up the values in `classification_1` to `classification_5`
-- [ ] Check the five smaller files for NULLs
+- [ ] Confirm the calendar: DAY 1 = Wednesday 2025-01-22 (proposed)
+- [x] Check the Kaggle copy of `hh_demographic`: column names as listed above, 801 rows, and the same `household_key` values as the official file
+- [x] Check the five smaller files for NULLs
 
-Row counts and issues come from our DuckDB profiling on 22 December 2026. Column meanings come from the user guide linked above (R package version).
+**Sources.** The files come from the official dunnhumby download, except `hh_demographic`, which is a copy from Kaggle. The official version hides five of its column names as `classification_1` to `classification_5`. The names above come from a [published file listing](https://github.com/dataseer-carl/data-lake/wiki/The-Complete-Journey).
+
+Row counts and issues come from our DuckDB profiling of the official files on 22 December 2026. Column meanings come from the user guide linked above (R package version).
