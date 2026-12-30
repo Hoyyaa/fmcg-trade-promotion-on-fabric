@@ -140,3 +140,20 @@ models:
         data_tests: [not_null]
       - name: _load_ts
         description: When Bronze loaded the row.
+
+  - name: stg_coupon_redemptions
+    description: One row per coupon used by one household on one day (household_key + redemption_day + coupon_upc + campaign_id).
+    columns:
+      - name: household_key
+        data_tests: [not_null]
+      - name: redemption_day
+        description: Day number in the source.
+        data_tests: [not_null]
+      - name: redemption_date
+        description: Calendar date of redemption_day. Day 1 is the var day_1_date.
+      - name: coupon_upc
+        data_tests: [not_null]
+      - name: campaign_id
+        data_tests: [not_null]
+      - name: _load_ts
+        description: When Bronze loaded the row.

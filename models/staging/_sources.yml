@@ -20,3 +20,5 @@ sources:
         description: One row per household in one campaign.
       - name: coupon
         description: One row per coupon, product and campaign. Some rows repeat exactly.
+      - name: coupon_redempt
+        description: One row per coupon used by one household on one day.
