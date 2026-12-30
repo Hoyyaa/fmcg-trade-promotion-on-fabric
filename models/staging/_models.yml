@@ -35,3 +35,23 @@ models:
         description: Extra discount when the retailer matches the coupon, zero or negative.
       - name: _load_ts
         description: When Bronze loaded the row. The next run uses it to find new weeks.
+
+  - name: stg_promotions
+    description: >
+      One source row of causal_data: promotion codes of a product in a store and week.
+      Some product_id + store_id + week_no keys repeat with different codes, and all rows are kept.
+      Loaded week by week.
+    columns:
+      - name: product_id
+        data_tests: [not_null]
+      - name: store_id
+        data_tests: [not_null]
+      - name: week_no
+        description: Week number in the source. A new load replaces the whole week.
+        data_tests: [not_null]
+      - name: display_code
+        description: Place in the store, as in the source. 0 means no display.
+      - name: mailer_code
+        description: Place in the printed ad, as in the source. 0 means not in the ad.
+      - name: _load_ts
+        description: When Bronze loaded the row. The next run uses it to find new weeks.

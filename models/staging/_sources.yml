@@ -8,3 +8,5 @@ sources:
     tables:
       - name: transaction_data
         description: One row per product in one basket.
+      - name: causal_data
+        description: Promotion codes per product, store and week. Some keys repeat with different codes.
