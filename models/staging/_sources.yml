@@ -14,3 +14,5 @@ sources:
         description: One row per product.
       - name: hh_demographic
         description: One row per household with known demographics.
+      - name: campaign_desc
+        description: One row per campaign.

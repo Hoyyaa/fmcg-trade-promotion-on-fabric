@@ -97,3 +97,21 @@ models:
         description: Number of children, 1, 2, 3+ or None/Unknown.
       - name: _load_ts
         description: When Bronze loaded the row.
+
+  - name: stg_campaigns
+    description: One row per campaign (campaign_id).
+    columns:
+      - name: campaign_id
+        data_tests: [not_null, unique]
+      - name: campaign_type
+        description: TypeA, TypeB or TypeC. DESCRIPTION in the source.
+      - name: start_day
+        description: First day number, as in the source.
+      - name: end_day
+        description: Last day number, as in the source.
+      - name: start_date
+        description: Calendar date of start_day. Day 1 is the var day_1_date.
+      - name: end_date
+        description: Calendar date of end_day. Day 1 is the var day_1_date.
+      - name: _load_ts
+        description: When Bronze loaded the row.
