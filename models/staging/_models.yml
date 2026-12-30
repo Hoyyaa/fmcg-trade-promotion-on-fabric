@@ -115,3 +115,15 @@ models:
         description: Calendar date of end_day. Day 1 is the var day_1_date.
       - name: _load_ts
         description: When Bronze loaded the row.
+
+  - name: stg_campaign_households
+    description: One row per household that received a campaign (household_key + campaign_id).
+    columns:
+      - name: household_key
+        data_tests: [not_null]
+      - name: campaign_id
+        data_tests: [not_null]
+      - name: campaign_type
+        description: TypeA, TypeB or TypeC. DESCRIPTION in the source.
+      - name: _load_ts
+        description: When Bronze loaded the row.

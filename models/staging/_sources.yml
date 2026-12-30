@@ -16,3 +16,5 @@ sources:
         description: One row per household with known demographics.
       - name: campaign_desc
         description: One row per campaign.
+      - name: campaign_table
+        description: One row per household in one campaign.
