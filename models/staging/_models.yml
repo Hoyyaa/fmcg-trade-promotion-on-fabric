@@ -127,3 +127,16 @@ models:
         description: TypeA, TypeB or TypeC. DESCRIPTION in the source.
       - name: _load_ts
         description: When Bronze loaded the row.
+
+  - name: stg_coupons
+    description: One row per coupon, product and campaign (coupon_upc + product_id + campaign_id). Fully identical source rows are dropped.
+    columns:
+      - name: coupon_upc
+        data_tests: [not_null]
+      - name: product_id
+        description: Product the coupon applies to. One coupon can cover many products.
+        data_tests: [not_null]
+      - name: campaign_id
+        data_tests: [not_null]
+      - name: _load_ts
+        description: When Bronze loaded the row.

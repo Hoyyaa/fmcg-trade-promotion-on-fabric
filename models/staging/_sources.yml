@@ -18,3 +18,5 @@ sources:
         description: One row per campaign.
       - name: campaign_table
         description: One row per household in one campaign.
+      - name: coupon
+        description: One row per coupon, product and campaign. Some rows repeat exactly.
