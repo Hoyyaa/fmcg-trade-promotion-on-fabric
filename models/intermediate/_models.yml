@@ -1,0 +1,74 @@
+version: 2
+
+models:
+  - name: int_promotions
+    description: >
+      One row per product, store and week (product_id + store_id + week_no).
+      Merges the repeated keys of stg_promotions. Loaded week by week.
+    columns:
+      - name: product_id
+        data_tests: [not_null]
+      - name: store_id
+        data_tests: [not_null]
+      - name: week_no
+        description: Week number in the source. A new load replaces the whole week.
+        data_tests: [not_null]
+      - name: display_code
+        description: Place in the store. 0 means no display, M means more than one place.
+        data_tests: [not_null]
+      - name: mailer_code
+        description: Place in the printed ad. 0 means not in the ad, M means more than one place.
+        data_tests: [not_null]
+      - name: has_display
+        description: 1 when the product has any display code other than 0.
+        data_tests: [not_null]
+      - name: has_mailer
+        description: 1 when the product has any mailer code other than 0.
+        data_tests: [not_null]
+      - name: _loaded_at
+        description: Latest Bronze load time of the merged rows. The next run uses it to find new weeks.
+
+  - name: int_sales_weekly
+    description: >
+      Sales of one product in one store in one week (product_id + store_id + week_no).
+      A week with no sales has no row. Loaded week by week.
+    columns:
+      - name: product_id
+        data_tests: [not_null]
+      - name: store_id
+        data_tests: [not_null]
+      - name: week_no
+        description: Week number in the source. A new load replaces the whole week.
+        data_tests: [not_null]
+      - name: sales_value
+        description: Dollars the retailer receives.
+      - name: quantity
+        description: Units bought. Not an item count for fuel.
+      - name: retail_disc
+        description: Loyalty card discount, normally negative.
+      - name: coupon_disc
+        description: Manufacturer coupon, zero or negative.
+      - name: coupon_match_disc
+        description: Extra discount when the retailer matches the coupon, zero or negative.
+      - name: basket_count
+        description: Number of baskets with the product. Do not add it up across products.
+      - name: household_count
+        description: Number of households that bought the product. Do not add it up across products, stores or weeks.
+      - name: _loaded_at
+        description: Latest Bronze load time of the rows. The next run uses it to find new weeks.
+
+  - name: int_store_week_coverage
+    description: One row per store and week (store_id + week_no) seen in sales or promotions. Rebuilt in full each run.
+    columns:
+      - name: store_id
+        data_tests: [not_null]
+      - name: week_no
+        data_tests: [not_null]
+      - name: has_sales
+        description: 1 when the store has any sales that week.
+        data_tests: [not_null]
+      - name: has_promotion_data
+        description: 1 when the store has promotion data that week. 0 means unknown, not "no promotion".
+        data_tests: [not_null]
+      - name: promoted_product_count
+        description: Number of products on promotion in the store that week. A very low count can mean incomplete data.

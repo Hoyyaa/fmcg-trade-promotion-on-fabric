@@ -7,5 +7,5 @@ select
     cast(HH_COMP_DESC as varchar(50)) as hh_comp_desc,
     cast(HOUSEHOLD_SIZE_DESC as varchar(50)) as household_size_desc,
     cast(KID_CATEGORY_DESC as varchar(50)) as kid_category_desc,
-    cast(_load_ts as datetime2(6)) as _load_ts
+    cast(_load_ts as datetime2(6)) as _loaded_at
 from {{ source('bronze', 'hh_demographic') }}

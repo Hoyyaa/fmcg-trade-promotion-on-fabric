@@ -12,7 +12,7 @@ If the code and the docs disagree, tell me. Don't pick one yourself.
 ## Architecture
 CSV → `lh_bronze` (PySpark) → `wh_fmcg.silver` → `wh_fmcg.gold` (dbt-fabric) → Power BI.
 
-- **Bronze**: lakehouse `lh_bronze`, schema `dbo`. Every column is text, except `WEEK_NO` (int). `_load_ts` is the load time. Reloading a week replaces the whole week. dbt only reads it.
+- **Bronze**: lakehouse `lh_bronze`, schema `dbo`. Every column is text, except `WEEK_NO` (int). `_load_ts` is the load time, renamed to `_loaded_at` in Silver. Reloading a week replaces the whole week. dbt only reads it.
 - **Silver and Gold**: warehouse `wh_fmcg`, built with dbt.
 
 | Folder | Prefix | Schema | Role | Materialized |
