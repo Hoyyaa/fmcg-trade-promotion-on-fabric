@@ -36,3 +36,17 @@ models:
         description: Package size as free text, like 16 OZ. Blank for about a third of products.
       - name: is_fuel
         description: 1 when sub_commodity_desc is GASOLINE-REG UNLEADED. Fuel is not counted in uplift.
+
+  - name: dim_store
+    description: One row per store (store_id).
+    columns:
+      - name: store_id
+        data_tests: [not_null, unique]
+      - name: has_promotion_data
+        description: 1 when the store has promotion data in at least one week. Some weeks can still be missing, see int_store_week_coverage.
+      - name: promotion_week_count
+        description: Number of weeks with promotion data.
+      - name: first_week_no
+        description: First week with sales in the store.
+      - name: last_week_no
+        description: Last week with sales in the store.
