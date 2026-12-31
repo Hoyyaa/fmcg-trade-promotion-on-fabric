@@ -33,7 +33,7 @@ models:
         description: Manufacturer coupon, zero or negative.
       - name: coupon_match_disc
         description: Extra discount when the retailer matches the coupon, zero or negative.
-      - name: _load_ts
+      - name: _loaded_at
         description: When Bronze loaded the row. The next run uses it to find new weeks.
 
   - name: stg_promotions
@@ -53,7 +53,7 @@ models:
         description: Place in the store, as in the source. 0 means no display.
       - name: mailer_code
         description: Place in the printed ad, as in the source. 0 means not in the ad.
-      - name: _load_ts
+      - name: _loaded_at
         description: When Bronze loaded the row. The next run uses it to find new weeks.
 
   - name: stg_products
@@ -73,7 +73,7 @@ models:
         description: Narrowest product group. Blank for 15 products.
       - name: curr_size_of_product
         description: Package size as free text, like 16 OZ. Blank for about a third of products.
-      - name: _load_ts
+      - name: _loaded_at
         description: When Bronze loaded the row.
 
   - name: stg_households
@@ -95,7 +95,7 @@ models:
         description: Number of people, 1 to 5+.
       - name: kid_category_desc
         description: Number of children, 1, 2, 3+ or None/Unknown.
-      - name: _load_ts
+      - name: _loaded_at
         description: When Bronze loaded the row.
 
   - name: stg_campaigns
@@ -113,7 +113,7 @@ models:
         description: Calendar date of start_day. Day 1 is the var day_1_date.
       - name: end_date
         description: Calendar date of end_day. Day 1 is the var day_1_date.
-      - name: _load_ts
+      - name: _loaded_at
         description: When Bronze loaded the row.
 
   - name: stg_campaign_households
@@ -125,7 +125,7 @@ models:
         data_tests: [not_null]
       - name: campaign_type
         description: TypeA, TypeB or TypeC. DESCRIPTION in the source.
-      - name: _load_ts
+      - name: _loaded_at
         description: When Bronze loaded the row.
 
   - name: stg_coupons
@@ -138,7 +138,7 @@ models:
         data_tests: [not_null]
       - name: campaign_id
         data_tests: [not_null]
-      - name: _load_ts
+      - name: _loaded_at
         description: When Bronze loaded the row.
 
   - name: stg_coupon_redemptions
@@ -155,5 +155,5 @@ models:
         data_tests: [not_null]
       - name: campaign_id
         data_tests: [not_null]
-      - name: _load_ts
+      - name: _loaded_at
         description: When Bronze loaded the row.

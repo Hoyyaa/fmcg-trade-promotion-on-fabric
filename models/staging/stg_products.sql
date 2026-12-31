@@ -6,5 +6,5 @@ select
     cast(COMMODITY_DESC as varchar(50)) as commodity_desc,
     cast(SUB_COMMODITY_DESC as varchar(50)) as sub_commodity_desc,
     cast(CURR_SIZE_OF_PRODUCT as varchar(50)) as curr_size_of_product,
-    cast(_load_ts as datetime2(6)) as _load_ts
+    cast(_load_ts as datetime2(6)) as _loaded_at
 from {{ source('bronze', 'product') }}
