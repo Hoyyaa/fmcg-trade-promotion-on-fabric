@@ -32,12 +32,12 @@ Intermediate, phần gộp và tính toán:
 
 | Model | Một dòng là | Làm gì |
 | --- | --- | --- |
-| `int_promotions` | sản phẩm + cửa hàng + tuần | Gộp key lặp: `display_code`, `mailer_code`, `has_display`, `has_mailer` |
+| `int_promotions` | sản phẩm + cửa hàng + tuần | Gộp key lặp: `display_code`, `mailer_code`, `has_display`, `has_mailer`. Incremental theo tuần |
 | `int_sales_weekly` | sản phẩm + cửa hàng + tuần | Doanh số, số lượng, từng loại giảm giá, số giỏ, số hộ |
-| `int_store_week_coverage` | cửa hàng + tuần | Có dữ liệu khuyến mãi hay không |
+| `int_store_week_coverage` | cửa hàng + tuần | Có dữ liệu khuyến mãi hay không, và số sản phẩm khuyến mãi (`promoted_product_count`) để thấy tuần thiếu dữ liệu |
 | `int_promo_baseline` | dòng khuyến mãi | Doanh số tuần đó, baseline theo tiền và theo số lượng, lý do nếu không tính được |
 
-**Gộp mã vị trí.** Key chỉ có một mã thì giữ đúng mã đó, không có thì `0`. Key có nhiều mã khác nhau thì ghi `M` (nhiều vị trí), xem từng mã ở `stg_promotions`. Có tối đa 15.245 key như vậy trên gần 36,8 triệu dòng.
+**Gộp mã vị trí.** Key chỉ có một mã thì giữ đúng mã đó, không có thì `0`. Key có nhiều mã khác nhau thì ghi `M` (nhiều vị trí), xem từng mã ở `stg_promotions`. Có 15.245 key bị lặp trên gần 36,8 triệu dòng, nhưng chỉ 9 key có nhiều mã khác nhau, đều là mailer `A` và `D`.
 
 ```sql
 case
