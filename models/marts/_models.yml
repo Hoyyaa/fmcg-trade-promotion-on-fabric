@@ -26,6 +26,11 @@ models:
         description: Manufacturer code, the source has no names. Use it to compare companies.
       - name: department
         description: Broadest product group. Unknown when blank in the source.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('promo_assumptions')
+                field: department
       - name: commodity_desc
         description: Product group inside the department. Unknown when blank in the source.
       - name: sub_commodity_desc
@@ -240,6 +245,10 @@ models:
         description: sales_value - baseline_sales_value, NULL when not_enough_data.
       - name: incremental_quantity
         description: quantity - baseline_quantity, NULL when not_enough_data.
+      - name: incremental_margin_value
+        description: incremental_sales_value * assumed margin_pct, NULL when not_enough_data.
+      - name: promo_cost_value
+        description: sales_value * assumed promo_cost_pct, NULL when not_enough_data. ROI = (total margin - total cost) / total cost, calculated in Power BI.
       - name: is_new_product
         description: 1 when the first sale of the product in any store is in the 8 weeks before, so the baseline is too low.
       - name: is_uplift_scope

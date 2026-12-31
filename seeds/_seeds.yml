@@ -13,3 +13,18 @@ seeds:
       column_types:
         mailer_code: varchar(10)
         mailer_name: varchar(50)
+  - name: promo_assumptions
+    description: Assumed margin and promotion cost per department, for a rough ROI. These are not real numbers, the source has neither. Every department has the same values for now.
+    config:
+      column_types:
+        department: varchar(50)
+        margin_pct: decimal(5,4)
+        promo_cost_pct: decimal(5,4)
+    columns:
+      - name: department
+        description: Same names as dim_product, Unknown when blank in the source.
+        data_tests: [not_null, unique]
+      - name: margin_pct
+        description: Assumed gross margin as a share of sales, 0.25 is 25%.
+      - name: promo_cost_pct
+        description: Assumed promotion cost as a share of sales in the promotion week, 0.05 is 5%.
