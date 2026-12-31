@@ -69,7 +69,7 @@ Uplift % và % giảm giá không lưu thành cột, Power BI tính từ tổng.
 | `campaign_id` | Campaign phát coupon |
 | `coupon_upc` | Mã coupon. Một mã có thể thuộc nhiều campaign |
 | `redemption_day`, `redemption_date` | Ngày dùng, dạng số ngày và ngày lịch |
-| `bought_again` | 1 nếu trong 8 tuần sau đó hộ mua lại sản phẩm của coupon, 0 nếu không, NULL nếu chưa đủ 8 tuần dữ liệu phía sau |
+| `bought_again` | 1 nếu trong 56 ngày tính từ hôm sau, hộ mua bất kỳ sản phẩm nào của coupon, 0 nếu không, NULL nếu chưa đủ 56 ngày dữ liệu phía sau |
 | `coupon_key` | Ghép `coupon_upc` và `campaign_id`, nối `dim_coupon` |
 
 ## Dimension
