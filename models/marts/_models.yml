@@ -219,3 +219,15 @@ models:
         description: Calendar date of start_day.
       - name: end_date
         description: Calendar date of end_day.
+
+  - name: dim_coupon
+    description: One row per coupon in a campaign (coupon_key). Joins fct_coupon_redemptions to bridge_coupon_product.
+    columns:
+      - name: coupon_key
+        description: coupon_upc and campaign_id joined with a dash.
+        data_tests: [not_null, unique]
+      - name: coupon_upc
+        description: Coupon code. The same code can be in more than one campaign.
+        data_tests: [not_null]
+      - name: campaign_id
+        data_tests: [not_null]
