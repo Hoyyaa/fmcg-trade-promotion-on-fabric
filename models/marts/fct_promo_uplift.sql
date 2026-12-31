@@ -22,6 +22,9 @@ select
     -- NULL when there is no baseline
     b.sales_value - b.baseline_sales_value as incremental_sales_value,
     b.quantity - b.baseline_quantity as incremental_quantity,
+    -- assumed rates; the cost is NULL without a baseline too, so ROI uses the same rows for both
+    (b.sales_value - b.baseline_sales_value) * a.margin_pct as incremental_margin_value,
+    case when b.baseline_status = 'ok' then b.sales_value * a.promo_cost_pct end as promo_cost_value,
     -- first sale in the 8 weeks before, so the earlier weeks count as 0 and the baseline is too low
     case when f.first_week_no between b.week_no - 8 and b.week_no - 1 then 1 else 0 end as is_new_product,
     case when w.is_uplift_week = 1 and d.is_fuel = 0 then 1 else 0 end as is_uplift_scope
@@ -36,4 +39,5 @@ left join (
     group by product_id
 ) as f on b.product_id = f.product_id
 left join {{ ref('dim_product') }} as d on b.product_id = d.product_id
+left join {{ ref('promo_assumptions') }} as a on d.department = a.department
 left join {{ ref('dim_week') }} as w on b.week_no = w.week_no

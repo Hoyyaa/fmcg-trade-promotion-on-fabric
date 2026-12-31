@@ -26,6 +26,11 @@ models:
         description: Manufacturer code, the source has no names. Use it to compare companies.
       - name: department
         description: Broadest product group. Unknown when blank in the source.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('promo_assumptions')
+                field: department
       - name: commodity_desc
         description: Product group inside the department. Unknown when blank in the source.
       - name: sub_commodity_desc
@@ -91,17 +96,42 @@ models:
         description: One shopping trip.
         data_tests: [not_null]
       - name: product_id
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
       - name: household_key
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_household')
+                field: household_key
       - name: store_id
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_id
       - name: day_no
         description: Day number in the source, 1 to 711.
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: day_no
       - name: week_no
         description: Week number in the source, 1 to 102.
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_week')
+                field: week_no
       - name: trans_time
         description: Time of sale as HHMM text.
       - name: quantity
@@ -116,11 +146,25 @@ models:
         description: Extra discount when the retailer matches the coupon, zero or negative.
       - name: promo_status
         description: promo, no_promo, or unknown when the store has no promotion data that week.
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['promo', 'no_promo', 'unknown']
       - name: display_code
         description: Place in the store. 0 means no display, M more than one place, NULL when unknown.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_display')
+                field: display_code
       - name: mailer_code
         description: Place in the printed ad. 0 means not in the ad, M more than one place, NULL when unknown.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_mailer')
+                field: mailer_code
       - name: has_display
         description: 1 when on display, NULL when unknown.
       - name: has_mailer
@@ -138,15 +182,40 @@ models:
       Uplift % = total incremental / total baseline, calculated in Power BI. Never average it by row.
     columns:
       - name: product_id
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
       - name: store_id
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_store')
+                field: store_id
       - name: week_no
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_week')
+                field: week_no
       - name: display_code
         description: Place in the store. 0 means no display, M more than one place.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_display')
+                field: display_code
       - name: mailer_code
         description: Place in the printed ad. 0 means not in the ad, M more than one place.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_mailer')
+                field: mailer_code
       - name: has_display
         description: 1 when on display.
       - name: has_mailer
@@ -176,6 +245,10 @@ models:
         description: sales_value - baseline_sales_value, NULL when not_enough_data.
       - name: incremental_quantity
         description: quantity - baseline_quantity, NULL when not_enough_data.
+      - name: incremental_margin_value
+        description: incremental_sales_value * assumed margin_pct, NULL when not_enough_data.
+      - name: promo_cost_value
+        description: sales_value * assumed promo_cost_pct, NULL when not_enough_data. ROI = (total margin - total cost) / total cost, calculated in Power BI.
       - name: is_new_product
         description: 1 when the first sale of the product in any store is in the 8 weeks before, so the baseline is too low.
       - name: is_uplift_scope
@@ -239,20 +312,45 @@ models:
         data_tests: [not_null]
       - name: product_id
         description: Product the coupon applies to.
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
       - name: campaign_id
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_campaign')
+                field: campaign_id
       - name: coupon_key
         description: Joins to dim_coupon.
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_coupon')
+                field: coupon_key
 
   - name: fct_campaign_households
     description: One row per household that got a campaign (household_key + campaign_id), also when it used no coupon.
     columns:
       - name: household_key
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_household')
+                field: household_key
       - name: campaign_id
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_campaign')
+                field: campaign_id
       - name: redemption_count
         description: Coupons of this campaign the household used, 0 when none.
       - name: has_redeemed
@@ -264,18 +362,38 @@ models:
     description: One row per coupon used by one household on one day (household_key + redemption_day + coupon_upc + campaign_id).
     columns:
       - name: household_key
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_household')
+                field: household_key
       - name: campaign_id
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_campaign')
+                field: campaign_id
       - name: coupon_upc
         data_tests: [not_null]
       - name: redemption_day
         description: Day number in the source.
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: day_no
       - name: redemption_date
         description: Calendar date of redemption_day.
       - name: bought_again
         description: 1 when the household bought any product of the coupon in the 56 days after the day of use, 0 when not, NULL when fewer than 56 days of data follow.
       - name: coupon_key
         description: Joins to dim_coupon.
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_coupon')
+                field: coupon_key

@@ -1,6 +1,6 @@
 # Cột của các bảng Gold
 
-Dự kiến có 9 dim, 4 fact và 1 bridge. Đây là đề xuất, chưa build. Tên cột nguồn lấy từ các model staging trên nhánh main ngày 31/12. Khóa dùng luôn khóa tự nhiên của nguồn, không tạo surrogate key, trừ `coupon_key` (ghép `coupon_upc` và `campaign_id`). Cột kỹ thuật `_loaded_at` không đưa lên Gold.
+Có 9 dim, 4 fact và 1 bridge, đã build đủ. Tên cột nguồn lấy từ các model staging trên nhánh main ngày 31/12. Khóa dùng luôn khóa tự nhiên của nguồn, không tạo surrogate key, trừ `coupon_key` (ghép `coupon_upc` và `campaign_id`). Cột kỹ thuật `_loaded_at` không đưa lên Gold.
 
 ## Fact
 
@@ -46,10 +46,12 @@ Dự kiến có 9 dim, 4 fact và 1 bridge. Đây là đề xuất, chưa build.
 | `baseline_status` | `ok` hoặc `not_enough_data` (dưới 4 tuần, baseline để NULL) |
 | `incremental_sales_value` | `sales_value - baseline_sales_value` |
 | `incremental_quantity` | `quantity - baseline_quantity` |
+| `incremental_margin_value` | `incremental_sales_value * margin_pct` (giả định), NULL khi `not_enough_data` |
+| `promo_cost_value` | `sales_value * promo_cost_pct` (giả định), NULL khi `not_enough_data` |
 | `is_new_product` | 1 nếu sản phẩm mới bán lần đầu trong 8 tuần đó, baseline dễ thấp giả |
 | `is_uplift_scope` | 1 nếu tuần 17-101 và không phải xăng dầu |
 
-Uplift % và % giảm giá không lưu thành cột, Power BI tính từ tổng.
+Uplift %, % giảm giá và ROI không lưu thành cột, Power BI tính từ tổng. ROI = (tổng `incremental_margin_value` - tổng `promo_cost_value`) / tổng `promo_cost_value`.
 
 ### fct\_campaign\_households: một dòng là một hộ được nhận một campaign
 
@@ -168,10 +170,10 @@ Uplift % và % giảm giá không lưu thành cột, Power BI tính từ tổng.
 
 ## Seed cho ROI
 
-`promo_assumptions`, một dòng là một ngành hàng. Giá trị là giả định, chưa chọn.
+`promo_assumptions`, một dòng là một ngành hàng (44 dòng, gồm `Unknown`). Giá trị là giả định, không phải số thật: hiện mọi ngành hàng dùng chung margin 25% và chi phí 5%. Nối qua `dim_product.department`.
 
 | Cột | Ý nghĩa |
 | --- | --- |
-| `department` | Ngành hàng |
+| `department` | Ngành hàng, khóa |
 | `margin_pct` | Tỷ lệ lãi gộp giả định |
 | `promo_cost_pct` | Chi phí khuyến mãi giả định, tính theo % doanh số |

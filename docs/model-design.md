@@ -69,7 +69,7 @@ Trạng thái khuyến mãi trong `fct_sales` có ba giá trị: có, không, v�
 
 Brand trong dữ liệu chỉ có hai giá trị là National và Private, nên muốn so “hãng” thì phải dùng nhà sản xuất. Nhà sản xuất là mã số, không có tên thật.
 
-ROI cần seed `promo_assumptions` (ngành hàng, margin, chi phí khuyến mãi theo % doanh số).
+ROI dùng seed `promo_assumptions` (ngành hàng, margin, chi phí khuyến mãi theo % doanh số). Đây là số giả định. `fct_promo_uplift` lưu `incremental_margin_value` và `promo_cost_value`, cả hai NULL khi chưa đủ dữ liệu baseline. ROI tính từ tổng trong Power BI, không lưu trong bảng.
 
 `bought_again` = 1 nếu từ ngày hôm sau đến hết 56 ngày sau khi dùng coupon, hộ đó mua bất kỳ sản phẩm nào của coupon (cùng `coupon_upc` và `campaign_id`), không cần đúng món đã mua lúc dùng. 0 nếu không mua. NULL nếu ngày dùng + 56 vượt quá ngày cuối có dữ liệu.
 
@@ -106,5 +106,5 @@ Tính ngày 31/12/2026 bằng DuckDB trên file gốc: tuần 17-101, bỏ xăng
 
 - [x] Bao nhiêu % dòng khuyến mãi có dưới 4 tuần không khuyến mãi: 18,9% số dòng, 20,9% doanh số khuyến mãi. Giữ quy tắc 4 trong 8 tuần
 - [ ] `fct_promo_uplift` có giữ các dòng mà cả doanh số và baseline bằng 0 hay không (khoảng 26 triệu dòng, không làm đổi tổng uplift)
-- [ ] Chi phí khuyến mãi giả định theo % doanh số, và margin theo ngành hàng
+- [x] Chi phí khuyến mãi giả định 5% doanh số, margin giả định 25%, tạm dùng chung cho mọi ngành hàng (chốt 31/12)
 - [x] “Mua lại”: mua bất kỳ sản phẩm nào của coupon, từ ngày hôm sau đến hết 56 ngày (chốt 31/12)
