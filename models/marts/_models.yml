@@ -181,3 +181,25 @@ models:
       - name: is_uplift_scope
         description: 1 for weeks 17 to 101 and not fuel. Filter on it for uplift.
         data_tests: [not_null]
+
+  - name: dim_household
+    description: One row per household (household_key), all 2,500. Households without demographics have Unknown in every detail column.
+    columns:
+      - name: household_key
+        data_tests: [not_null, unique]
+      - name: age_desc
+        description: Age group, 19-24 to 65+.
+      - name: marital_status_code
+        description: Marital status code (A, B, U). Meaning of each code not confirmed.
+      - name: income_desc
+        description: Income band, Under 15K to 250K+.
+      - name: homeowner_desc
+        description: Homeowner or renter. The source also has Unknown.
+      - name: hh_comp_desc
+        description: Household make-up, like 2 Adults No Kids. The source also has Unknown.
+      - name: household_size_desc
+        description: Number of people, 1 to 5+.
+      - name: kid_category_desc
+        description: Number of children, 1, 2, 3+ or None/Unknown.
+      - name: has_demographics
+        description: 1 when the household has demographics. Tells a missing household from an Unknown in the source.
