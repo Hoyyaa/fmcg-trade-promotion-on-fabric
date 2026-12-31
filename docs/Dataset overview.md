@@ -90,15 +90,15 @@ Read both columns as text. The letter A has a different meaning in each. ([Code 
 
 ## Data issues and how to handle them
 
-| ID | Issue | Size | Handling in Silver |
+| ID | Issue | Size | Handling |
 | --- | --- | --- | --- |
 | DQ-01 | `causal_data` repeats a key with different promotion codes | 15,245 keys | Keep every source row in staging, merge into one row per key in the intermediate step |
-| DQ-02 | Fuel and miscellaneous lines have a huge `QUANTITY` | 23,135 lines above 100 units, about 7.5% of sales | Flag, exclude from uplift |
+| DQ-02 | Fuel and miscellaneous lines have a huge `QUANTITY` | 23,135 lines above 100 units, about 7.5% of sales | Flag fuel only, with `dim_product.is_fuel` (Gold), and exclude it from uplift |
 | DQ-03 | Sales in weeks or stores without promotion data | 109,175 lines, $340,318 or 4.22% of sales | Label “unknown”, not “no promotion” (proposed) |
-| DQ-04 | `QUANTITY` is 0 | 14,466 lines | Flag, unit price = NULL |
-| DQ-05 | `SALES_VALUE` is 0 but quantity is not | 4,451 lines | Flag, keep |
-| DQ-06 | `RETAIL_DISC` is positive | 36 lines | Flag, keep |
-| DQ-07 | `DEPARTMENT` is blank | 15 products | Keep blank in staging, set to “Unknown” in `dim_product` (Gold) |
+| DQ-04 | `QUANTITY` is 0 | 14,466 lines | Flag in `fct_sales` (Gold), unit price = NULL |
+| DQ-05 | `SALES_VALUE` is 0 but quantity is not | 4,451 lines | Flag in `fct_sales` (Gold), keep |
+| DQ-06 | `RETAIL_DISC` is positive | 36 lines | Flag in `fct_sales` (Gold), keep |
+| DQ-07 | `DEPARTMENT`, `COMMODITY_DESC` and `SUB_COMMODITY_DESC` are blank | 15 products | Keep blank in staging, set to “Unknown” in `dim_product` (Gold) |
 | DQ-08 | Identical rows in `coupon` | 1,824 keys | Remove duplicates |
 
 **DQ-03 in detail.** Most of the gap comes from weeks without promotion data (2.70% of sales), then from the 467 stores without it (1.45%). Those stores are tiny: median sales of $60 each, against $65,691 for the 115 covered stores. A few covered stores also miss some weeks (87 lines), so check coverage by store and week, not with a store list. Why this data is missing is unknown (to confirm with the client).
