@@ -16,3 +16,23 @@ models:
         description: First sale_date of the week.
       - name: month_start_date
         description: First day of the calendar month of sale_date.
+
+  - name: dim_product
+    description: One row per product (product_id).
+    columns:
+      - name: product_id
+        data_tests: [not_null, unique]
+      - name: manufacturer
+        description: Manufacturer code, the source has no names. Use it to compare companies.
+      - name: department
+        description: Broadest product group. Unknown when blank in the source.
+      - name: commodity_desc
+        description: Product group inside the department. Unknown when blank in the source.
+      - name: sub_commodity_desc
+        description: Narrowest product group. Unknown when blank in the source.
+      - name: brand
+        description: National or Private (the retailer's own brand).
+      - name: curr_size_of_product
+        description: Package size as free text, like 16 OZ. Blank for about a third of products.
+      - name: is_fuel
+        description: 1 when sub_commodity_desc is GASOLINE-REG UNLEADED. Fuel is not counted in uplift.
