@@ -97,7 +97,7 @@ Read both columns as text. The letter A has a different meaning in each. ([Code 
 | DQ-03 | Sales in weeks or stores without promotion data | 109,175 lines, $340,318 or 4.22% of sales | Label “unknown”, not “no promotion” (proposed) |
 | DQ-04 | `QUANTITY` is 0 | 14,466 lines | Flag in `fct_sales` (Gold), unit price = NULL |
 | DQ-05 | `SALES_VALUE` is 0 but quantity is not | 4,451 lines | Flag in `fct_sales` (Gold), keep |
-| DQ-06 | `RETAIL_DISC` is positive | 36 lines | Flag in `fct_sales` (Gold), keep |
+| DQ-06 | `RETAIL_DISC` is positive | 10 lines, plus 26 with float noise near 0 that becomes 0 in staging | Flag in `fct_sales` (Gold), keep |
 | DQ-07 | `DEPARTMENT`, `COMMODITY_DESC` and `SUB_COMMODITY_DESC` are blank | 15 products | Keep blank in staging, set to “Unknown” in `dim_product` (Gold) |
 | DQ-08 | Identical rows in `coupon` | 1,824 keys | Remove duplicates |
 
