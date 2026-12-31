@@ -203,3 +203,19 @@ models:
         description: Number of children, 1, 2, 3+ or None/Unknown.
       - name: has_demographics
         description: 1 when the household has demographics. Tells a missing household from an Unknown in the source.
+
+  - name: dim_campaign
+    description: One row per campaign (campaign_id). Campaigns overlap in time.
+    columns:
+      - name: campaign_id
+        data_tests: [not_null, unique]
+      - name: campaign_type
+        description: TypeA, TypeB or TypeC.
+      - name: start_day
+        description: First day, as a day number in the source.
+      - name: end_day
+        description: Last day, as a day number in the source.
+      - name: start_date
+        description: Calendar date of start_day.
+      - name: end_date
+        description: Calendar date of end_day.
