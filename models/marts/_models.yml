@@ -83,3 +83,51 @@ models:
         data_tests: [not_null, unique]
       - name: mailer_name
         description: Meaning of the code.
+
+  - name: fct_sales
+    description: One row per product in one basket (basket_id + product_id), with its promotion status. Same rows as stg_transactions.
+    columns:
+      - name: basket_id
+        description: One shopping trip.
+        data_tests: [not_null]
+      - name: product_id
+        data_tests: [not_null]
+      - name: household_key
+        data_tests: [not_null]
+      - name: store_id
+        data_tests: [not_null]
+      - name: day_no
+        description: Day number in the source, 1 to 711.
+        data_tests: [not_null]
+      - name: week_no
+        description: Week number in the source, 1 to 102.
+        data_tests: [not_null]
+      - name: trans_time
+        description: Time of sale as HHMM text.
+      - name: quantity
+        description: Units bought. Not an item count for fuel.
+      - name: sales_value
+        description: Dollars the retailer receives.
+      - name: retail_disc
+        description: Loyalty card discount, normally negative.
+      - name: coupon_disc
+        description: Manufacturer coupon, zero or negative.
+      - name: coupon_match_disc
+        description: Extra discount when the retailer matches the coupon, zero or negative.
+      - name: promo_status
+        description: promo, no_promo, or unknown when the store has no promotion data that week.
+        data_tests: [not_null]
+      - name: display_code
+        description: Place in the store. 0 means no display, M more than one place, NULL when unknown.
+      - name: mailer_code
+        description: Place in the printed ad. 0 means not in the ad, M more than one place, NULL when unknown.
+      - name: has_display
+        description: 1 when on display, NULL when unknown.
+      - name: has_mailer
+        description: 1 when in the ad, NULL when unknown.
+      - name: is_zero_quantity
+        description: 1 when quantity is 0 (DQ-04).
+      - name: is_zero_sales
+        description: 1 when sales_value is 0 but quantity is not (DQ-05).
+      - name: is_positive_retail_disc
+        description: 1 when retail_disc is positive (DQ-06).
