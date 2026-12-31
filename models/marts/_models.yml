@@ -65,3 +65,21 @@ models:
         description: First day of the month that week_start_date is in.
       - name: is_uplift_week
         description: 1 for weeks 17 to 101, the weeks used for uplift.
+
+  - name: dim_display
+    description: One row per display code (display_code), the place in the store.
+    columns:
+      - name: display_code
+        description: Code in the source. 0 means no display, M means more than one place.
+        data_tests: [not_null, unique]
+      - name: display_name
+        description: Meaning of the code.
+
+  - name: dim_mailer
+    description: One row per mailer code (mailer_code), the place in the printed ad.
+    columns:
+      - name: mailer_code
+        description: Code in the source. 0 means not in the ad, M means more than one place.
+        data_tests: [not_null, unique]
+      - name: mailer_name
+        description: Meaning of the code.

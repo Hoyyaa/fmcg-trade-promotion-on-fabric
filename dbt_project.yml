@@ -31,3 +31,8 @@ models:
       +schema: silver
     marts:
       +schema: gold
+
+
+seeds:
+  fabric_dbt_project:
+    +schema: silver
