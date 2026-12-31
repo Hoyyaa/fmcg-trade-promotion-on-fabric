@@ -35,7 +35,7 @@ Intermediate, phần gộp và tính toán:
 | `int_promotions` | sản phẩm + cửa hàng + tuần | Gộp key lặp: `display_code`, `mailer_code`, `has_display`, `has_mailer`. Incremental theo tuần |
 | `int_sales_weekly` | sản phẩm + cửa hàng + tuần | Doanh số, số lượng, từng loại giảm giá, số giỏ, số hộ |
 | `int_store_week_coverage` | cửa hàng + tuần | Có dữ liệu khuyến mãi hay không, và số sản phẩm khuyến mãi (`promoted_product_count`) để thấy tuần thiếu dữ liệu |
-| `int_promo_baseline` | dòng khuyến mãi | Doanh số tuần đó, baseline theo tiền và theo số lượng, lý do nếu không tính được |
+| `int_promo_baseline` | dòng khuyến mãi | Doanh số tuần đó, baseline theo tiền và theo số lượng, lý do nếu không tính được. Để `table`, vì load lại một tuần làm đổi baseline của 8 tuần sau đó |
 
 **Gộp mã vị trí.** Key chỉ có một mã thì giữ đúng mã đó, không có thì `0`. Key có nhiều mã khác nhau thì ghi `M` (nhiều vị trí), xem từng mã ở `stg_promotions`. Có 15.245 key bị lặp trên gần 36,8 triệu dòng, nhưng chỉ 9 key có nhiều mã khác nhau, đều là mailer `A` và `D`.
 
@@ -85,6 +85,14 @@ Gold để `table`, chạy lại hết mỗi lần. Chậm quá mới đổi san
 - **Tổng `fct_sales` phải bằng `stg_transactions`**, cả số dòng lẫn doanh số. Đây là test bắt lỗi join bị nhân dòng.
 - **Coupon và sản phẩm**: một coupon áp dụng cho nhiều sản phẩm, nên đếm lượt dùng trước rồi mới join.
 
+## Độ phủ của baseline
+
+Tính ngày 31/12/2026 bằng DuckDB trên file gốc: tuần 17-101, bỏ xăng dầu, 33.427.968 dòng khuyến mãi.
+
+- **Tính được baseline:** 81,1% số dòng, 79,1% doanh số khuyến mãi. Báo cáo phải ghi rõ phần không tính được.
+- **Dữ liệu rất thưa:** chỉ 1,4% dòng khuyến mãi có bán được hàng, và 97% baseline tính được bằng 0. Doanh số chỉ đến từ 2.500 hộ, nên 0 nghĩa là không hộ nào trong mẫu mua.
+- **Vì vậy chỉ xem uplift trên tổng**, theo ngành hàng hoặc loại khuyến mãi. Không xếp hạng từng sản phẩm ở từng cửa hàng.
+
 ## Thứ tự làm
 
 1. `stg_promotions`, `stg_products`
@@ -96,6 +104,7 @@ Gold để `table`, chạy lại hết mỗi lần. Chậm quá mới đổi san
 
 ## Cần kiểm tra hoặc chốt
 
-- [ ] Bao nhiêu % dòng khuyến mãi có dưới 4 tuần không khuyến mãi. Nếu quá nhiều thì phải đổi cách tính baseline
+- [x] Bao nhiêu % dòng khuyến mãi có dưới 4 tuần không khuyến mãi: 18,9% số dòng, 20,9% doanh số khuyến mãi. Giữ quy tắc 4 trong 8 tuần
+- [ ] `fct_promo_uplift` có giữ các dòng mà cả doanh số và baseline bằng 0 hay không (khoảng 26 triệu dòng, không làm đổi tổng uplift)
 - [ ] Chi phí khuyến mãi giả định theo % doanh số, và margin theo ngành hàng
 - [ ] “Mua lại” = mua lại sản phẩm của coupon trong 8 tuần sau khi dùng
