@@ -231,3 +231,17 @@ models:
         data_tests: [not_null]
       - name: campaign_id
         data_tests: [not_null]
+
+  - name: bridge_coupon_product
+    description: One row per coupon, product and campaign (coupon_upc + product_id + campaign_id). Count redemptions before joining it, because one coupon covers many products.
+    columns:
+      - name: coupon_upc
+        data_tests: [not_null]
+      - name: product_id
+        description: Product the coupon applies to.
+        data_tests: [not_null]
+      - name: campaign_id
+        data_tests: [not_null]
+      - name: coupon_key
+        description: Joins to dim_coupon.
+        data_tests: [not_null]
