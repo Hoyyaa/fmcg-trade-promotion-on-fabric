@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: One row per day with sales (day_no), 1 to 711.
+    columns:
+      - name: day_no
+        description: Day number in the source, trans_day in stg_transactions.
+        data_tests: [not_null, unique]
+      - name: sale_date
+        description: Calendar date of day_no. Day 1 is the var day_1_date.
+      - name: week_no
+        description: Week number in the source, 1 to 102. Week 1 has 5 days and week 102 has 6.
+        data_tests: [not_null]
+      - name: week_start_date
+        description: First sale_date of the week.
+      - name: month_start_date
+        description: First day of the calendar month of sale_date.
