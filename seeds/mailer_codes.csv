@@ -1,0 +1,13 @@
+mailer_code,mailer_name
+0,Not in the ad
+A,Interior page
+C,Interior line item
+D,Front page
+F,Back page
+H,Wrap front
+J,Wrap interior coupon
+L,Wrap back
+P,Interior page coupon
+X,Free on interior page
+Z,"Free on front, back or wrap"
+M,More than one place

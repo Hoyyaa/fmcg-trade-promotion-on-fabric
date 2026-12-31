@@ -1,0 +1,15 @@
+version: 2
+
+seeds:
+  - name: display_codes
+    description: Meaning of each display code. M is added by int_promotions, it is not in the source.
+    config:
+      column_types:
+        display_code: varchar(10)
+        display_name: varchar(50)
+  - name: mailer_codes
+    description: Meaning of each mailer code. M is added by int_promotions, it is not in the source.
+    config:
+      column_types:
+        mailer_code: varchar(10)
+        mailer_name: varchar(50)

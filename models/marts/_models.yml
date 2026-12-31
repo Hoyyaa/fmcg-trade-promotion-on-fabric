@@ -1,0 +1,183 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: One row per day with sales (day_no), 1 to 711.
+    columns:
+      - name: day_no
+        description: Day number in the source, trans_day in stg_transactions.
+        data_tests: [not_null, unique]
+      - name: sale_date
+        description: Calendar date of day_no. Day 1 is the var day_1_date.
+      - name: week_no
+        description: Week number in the source, 1 to 102. Week 1 has 5 days and week 102 has 6.
+        data_tests: [not_null]
+      - name: week_start_date
+        description: First sale_date of the week.
+      - name: month_start_date
+        description: First day of the calendar month of sale_date.
+
+  - name: dim_product
+    description: One row per product (product_id).
+    columns:
+      - name: product_id
+        data_tests: [not_null, unique]
+      - name: manufacturer
+        description: Manufacturer code, the source has no names. Use it to compare companies.
+      - name: department
+        description: Broadest product group. Unknown when blank in the source.
+      - name: commodity_desc
+        description: Product group inside the department. Unknown when blank in the source.
+      - name: sub_commodity_desc
+        description: Narrowest product group. Unknown when blank in the source.
+      - name: brand
+        description: National or Private (the retailer's own brand).
+      - name: curr_size_of_product
+        description: Package size as free text, like 16 OZ. Blank for about a third of products.
+      - name: is_fuel
+        description: 1 when sub_commodity_desc is GASOLINE-REG UNLEADED. Fuel is not counted in uplift.
+
+  - name: dim_store
+    description: One row per store (store_id).
+    columns:
+      - name: store_id
+        data_tests: [not_null, unique]
+      - name: has_promotion_data
+        description: 1 when the store has promotion data in at least one week. Some weeks can still be missing, see int_store_week_coverage.
+      - name: promotion_week_count
+        description: Number of weeks with promotion data.
+      - name: first_week_no
+        description: First week with sales in the store.
+      - name: last_week_no
+        description: Last week with sales in the store.
+
+  - name: dim_week
+    description: One row per week (week_no), 1 to 102. For tables by week, because dim_date has several rows per week.
+    columns:
+      - name: week_no
+        description: Week number in the source.
+        data_tests: [not_null, unique]
+      - name: week_start_date
+        description: First date of the week.
+      - name: week_end_date
+        description: Last date of the week. Week 102 ends one day early, where the data stops.
+      - name: month_start_date
+        description: First day of the month that week_start_date is in.
+      - name: is_uplift_week
+        description: 1 for weeks 17 to 101, the weeks used for uplift.
+
+  - name: dim_display
+    description: One row per display code (display_code), the place in the store.
+    columns:
+      - name: display_code
+        description: Code in the source. 0 means no display, M means more than one place.
+        data_tests: [not_null, unique]
+      - name: display_name
+        description: Meaning of the code.
+
+  - name: dim_mailer
+    description: One row per mailer code (mailer_code), the place in the printed ad.
+    columns:
+      - name: mailer_code
+        description: Code in the source. 0 means not in the ad, M means more than one place.
+        data_tests: [not_null, unique]
+      - name: mailer_name
+        description: Meaning of the code.
+
+  - name: fct_sales
+    description: One row per product in one basket (basket_id + product_id), with its promotion status. Same rows as stg_transactions.
+    columns:
+      - name: basket_id
+        description: One shopping trip.
+        data_tests: [not_null]
+      - name: product_id
+        data_tests: [not_null]
+      - name: household_key
+        data_tests: [not_null]
+      - name: store_id
+        data_tests: [not_null]
+      - name: day_no
+        description: Day number in the source, 1 to 711.
+        data_tests: [not_null]
+      - name: week_no
+        description: Week number in the source, 1 to 102.
+        data_tests: [not_null]
+      - name: trans_time
+        description: Time of sale as HHMM text.
+      - name: quantity
+        description: Units bought. Not an item count for fuel.
+      - name: sales_value
+        description: Dollars the retailer receives.
+      - name: retail_disc
+        description: Loyalty card discount, normally negative.
+      - name: coupon_disc
+        description: Manufacturer coupon, zero or negative.
+      - name: coupon_match_disc
+        description: Extra discount when the retailer matches the coupon, zero or negative.
+      - name: promo_status
+        description: promo, no_promo, or unknown when the store has no promotion data that week.
+        data_tests: [not_null]
+      - name: display_code
+        description: Place in the store. 0 means no display, M more than one place, NULL when unknown.
+      - name: mailer_code
+        description: Place in the printed ad. 0 means not in the ad, M more than one place, NULL when unknown.
+      - name: has_display
+        description: 1 when on display, NULL when unknown.
+      - name: has_mailer
+        description: 1 when in the ad, NULL when unknown.
+      - name: is_zero_quantity
+        description: 1 when quantity is 0 (DQ-04).
+      - name: is_zero_sales
+        description: 1 when sales_value is 0 but quantity is not (DQ-05).
+      - name: is_positive_retail_disc
+        description: 1 when retail_disc is positive (DQ-06).
+
+  - name: fct_promo_uplift
+    description: >
+      One row per product, store and week on promotion (product_id + store_id + week_no), also when nothing was sold.
+      Uplift % = total incremental / total baseline, calculated in Power BI. Never average it by row.
+    columns:
+      - name: product_id
+        data_tests: [not_null]
+      - name: store_id
+        data_tests: [not_null]
+      - name: week_no
+        data_tests: [not_null]
+      - name: display_code
+        description: Place in the store. 0 means no display, M more than one place.
+      - name: mailer_code
+        description: Place in the printed ad. 0 means not in the ad, M more than one place.
+      - name: has_display
+        description: 1 when on display.
+      - name: has_mailer
+        description: 1 when in the ad.
+      - name: sales_value
+        description: Sales in the promotion week, 0 when nothing was sold.
+      - name: quantity
+        description: Units sold in the promotion week, 0 when nothing was sold.
+      - name: retail_disc
+        description: Loyalty card discount, normally negative.
+      - name: coupon_disc
+        description: Manufacturer coupon, zero or negative.
+      - name: coupon_match_disc
+        description: Extra discount when the retailer matches the coupon, zero or negative.
+      - name: regular_sales_value
+        description: Sales at the regular price, sales_value - retail_disc - coupon_match_disc. Divide by it for Discount %.
+      - name: baseline_sales_value
+        description: Normal weekly sales, NULL when not_enough_data.
+      - name: baseline_quantity
+        description: Normal weekly units, NULL when not_enough_data.
+      - name: non_promo_week_count
+        description: Weeks used for the baseline.
+      - name: baseline_status
+        description: ok, or not_enough_data when there are fewer than 4 weeks without promotion.
+        data_tests: [not_null]
+      - name: incremental_sales_value
+        description: sales_value - baseline_sales_value, NULL when not_enough_data.
+      - name: incremental_quantity
+        description: quantity - baseline_quantity, NULL when not_enough_data.
+      - name: is_new_product
+        description: 1 when the first sale of the product in any store is in the 8 weeks before, so the baseline is too low.
+      - name: is_uplift_scope
+        description: 1 for weeks 17 to 101 and not fuel. Filter on it for uplift.
+        data_tests: [not_null]

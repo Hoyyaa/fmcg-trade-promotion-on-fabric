@@ -35,7 +35,7 @@ Intermediate, phần gộp và tính toán:
 | `int_promotions` | sản phẩm + cửa hàng + tuần | Gộp key lặp: `display_code`, `mailer_code`, `has_display`, `has_mailer`. Incremental theo tuần |
 | `int_sales_weekly` | sản phẩm + cửa hàng + tuần | Doanh số, số lượng, từng loại giảm giá, số giỏ, số hộ |
 | `int_store_week_coverage` | cửa hàng + tuần | Có dữ liệu khuyến mãi hay không, và số sản phẩm khuyến mãi (`promoted_product_count`) để thấy tuần thiếu dữ liệu |
-| `int_promo_baseline` | dòng khuyến mãi | Doanh số tuần đó, baseline theo tiền và theo số lượng, lý do nếu không tính được |
+| `int_promo_baseline` | dòng khuyến mãi | Doanh số tuần đó, baseline theo tiền và theo số lượng, lý do nếu không tính được. Để `table`, vì load lại một tuần làm đổi baseline của 8 tuần sau đó |
 
 **Gộp mã vị trí.** Key chỉ có một mã thì giữ đúng mã đó, không có thì `0`. Key có nhiều mã khác nhau thì ghi `M` (nhiều vị trí), xem từng mã ở `stg_promotions`. Có 15.245 key bị lặp trên gần 36,8 triệu dòng, nhưng chỉ 9 key có nhiều mã khác nhau, đều là mailer `A` và `D`.
 
@@ -51,21 +51,27 @@ end as display_code
 
 | Bảng | Một dòng là | Dùng để |
 | --- | --- | --- |
-| `fct_sales` | sản phẩm trong giỏ hàng | DA tự tìm pattern: đủ hộ, giỏ, ngày, giờ, số lượng, từng loại giảm giá, mã vị trí, trạng thái khuyến mãi |
+| `fct_sales` | sản phẩm trong giỏ hàng | DA tự tìm pattern: đủ hộ, giỏ, ngày, giờ, số lượng, từng loại giảm giá, mã vị trí, trạng thái khuyến mãi, cờ DQ-04, DQ-05, DQ-06 |
 | `fct_promo_uplift` | sản phẩm + cửa hàng + tuần có khuyến mãi | Câu 1-3: doanh số, baseline, phần tăng thêm, % giảm giá, mã vị trí |
 | `fct_campaign_households` | hộ được nhận campaign | Câu 4: bao nhiêu hộ nhận mà không dùng coupon |
 | `fct_coupon_redemptions` | một lần dùng coupon | Câu 4: ai dùng, khi nào |
 | `bridge_coupon_product` | coupon + sản phẩm + campaign | Câu 4: có mua lại sản phẩm của coupon không |
-| `dim_product` | sản phẩm | Nhà sản xuất, ngành, nhóm, nhóm con, brand, quy cách, cờ xăng dầu |
+| `dim_product` | sản phẩm | Nhà sản xuất, ngành, nhóm, nhóm con, brand, quy cách, cờ xăng dầu (`sub_commodity_desc` = `GASOLINE-REG UNLEADED`). `DEPARTMENT`, `COMMODITY_DESC`, `SUB_COMMODITY_DESC` trống ghi “Unknown” |
 | `dim_store` | cửa hàng | Có dữ liệu khuyến mãi hay không, tuần đầu và cuối |
 | `dim_household` | hộ | Đủ 2.500 hộ, hộ không có nhân khẩu ghi “Unknown” |
 | `dim_campaign` | campaign | Kiểu campaign (TypeA, TypeB, TypeC), ngày bắt đầu, ngày kết thúc |
+| `dim_coupon` | coupon + campaign | Nối `fct_coupon_redemptions` với `bridge_coupon_product` qua `coupon_key` |
 | `dim_date` | ngày | Tuần, tháng, ngày bắt đầu tuần |
+| `dim_week` | tuần | Nối `fct_promo_uplift` theo `week_no`: ngày đầu và cuối tuần, tháng, cờ tuần tính uplift |
 | `dim_display`, `dim_mailer` | mã vị trí | Nghĩa của mã, ví dụ 3 = đầu kệ trước, D = trang bìa. Lấy từ dbt seed, có thêm dòng `M` |
 
 Trạng thái khuyến mãi trong `fct_sales` có ba giá trị: có, không, và không biết (cửa hàng hoặc tuần không có dữ liệu).
 
 Brand trong dữ liệu chỉ có hai giá trị là National và Private, nên muốn so “hãng” thì phải dùng nhà sản xuất. Nhà sản xuất là mã số, không có tên thật.
+
+ROI cần seed `promo_assumptions` (ngành hàng, margin, chi phí khuyến mãi theo % doanh số).
+
+`bought_again` để NULL khi phía sau lần dùng coupon chưa đủ 8 tuần dữ liệu.
 
 Gold để `table`, chạy lại hết mỗi lần. Chậm quá mới đổi sang incremental.
 
@@ -79,17 +85,26 @@ Gold để `table`, chạy lại hết mỗi lần. Chậm quá mới đổi san
 - **Tổng `fct_sales` phải bằng `stg_transactions`**, cả số dòng lẫn doanh số. Đây là test bắt lỗi join bị nhân dòng.
 - **Coupon và sản phẩm**: một coupon áp dụng cho nhiều sản phẩm, nên đếm lượt dùng trước rồi mới join.
 
+## Độ phủ của baseline
+
+Tính ngày 31/12/2026 bằng DuckDB trên file gốc: tuần 17-101, bỏ xăng dầu, 33.427.968 dòng khuyến mãi.
+
+- **Tính được baseline:** 81,1% số dòng, 79,1% doanh số khuyến mãi. Báo cáo phải ghi rõ phần không tính được.
+- **Dữ liệu rất thưa:** chỉ 1,4% dòng khuyến mãi có bán được hàng, và 97% baseline tính được bằng 0. Doanh số chỉ đến từ 2.500 hộ, nên 0 nghĩa là không hộ nào trong mẫu mua.
+- **Vì vậy chỉ xem uplift trên tổng**, theo ngành hàng hoặc loại khuyến mãi. Không xếp hạng từng sản phẩm ở từng cửa hàng.
+
 ## Thứ tự làm
 
 1. `stg_promotions`, `stg_products`
 2. `int_promotions`, `int_sales_weekly`, `int_store_week_coverage`
-3. `dim_product`, `dim_store`, `dim_date`, `dim_display`, `dim_mailer`
+3. `dim_product`, `dim_store`, `dim_date`, `dim_week`, `dim_display`, `dim_mailer`
 4. `fct_sales`, để DA có dữ liệu chi tiết sớm
-5. `int_promo_baseline`, `fct_promo_uplift`, rồi trang report đầu tiên
-6. Phần coupon, campaign và `dim_household`
+5. `int_promo_baseline`, `fct_promo_uplift`, seed `promo_assumptions`, rồi trang report đầu tiên
+6. Phần coupon (có `dim_coupon`), campaign và `dim_household`
 
 ## Cần kiểm tra hoặc chốt
 
-- [ ] Bao nhiêu % dòng khuyến mãi có dưới 4 tuần không khuyến mãi. Nếu quá nhiều thì phải đổi cách tính baseline
+- [x] Bao nhiêu % dòng khuyến mãi có dưới 4 tuần không khuyến mãi: 18,9% số dòng, 20,9% doanh số khuyến mãi. Giữ quy tắc 4 trong 8 tuần
+- [ ] `fct_promo_uplift` có giữ các dòng mà cả doanh số và baseline bằng 0 hay không (khoảng 26 triệu dòng, không làm đổi tổng uplift)
 - [ ] Chi phí khuyến mãi giả định theo % doanh số, và margin theo ngành hàng
 - [ ] “Mua lại” = mua lại sản phẩm của coupon trong 8 tuần sau khi dùng

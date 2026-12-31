@@ -72,3 +72,30 @@ models:
         data_tests: [not_null]
       - name: promoted_product_count
         description: Number of products on promotion in the store that week. A very low count can mean incomplete data.
+
+  - name: int_promo_baseline
+    description: >
+      One row per product, store and week on promotion (product_id + store_id + week_no), same rows as int_promotions.
+      The baseline uses the weeks without promotion in the 8 weeks before. Rebuilt in full each run.
+    columns:
+      - name: product_id
+        data_tests: [not_null]
+      - name: store_id
+        data_tests: [not_null]
+      - name: week_no
+        data_tests: [not_null]
+      - name: sales_value
+        description: Sales in the promotion week, 0 when nothing was sold.
+        data_tests: [not_null]
+      - name: quantity
+        description: Units sold in the promotion week, 0 when nothing was sold.
+        data_tests: [not_null]
+      - name: non_promo_week_count
+        description: Weeks without promotion in the 8 weeks before. Weeks without promotion data are unknown and not counted.
+      - name: baseline_status
+        description: ok, or not_enough_data when there are fewer than 4 weeks without promotion.
+        data_tests: [not_null]
+      - name: baseline_sales_value
+        description: Normal weekly sales, NULL when not_enough_data. Use it in totals, most rows are 0.
+      - name: baseline_quantity
+        description: Normal weekly units, NULL when not_enough_data.
