@@ -181,3 +181,101 @@ models:
       - name: is_uplift_scope
         description: 1 for weeks 17 to 101 and not fuel. Filter on it for uplift.
         data_tests: [not_null]
+
+  - name: dim_household
+    description: One row per household (household_key), all 2,500. Households without demographics have Unknown in every detail column.
+    columns:
+      - name: household_key
+        data_tests: [not_null, unique]
+      - name: age_desc
+        description: Age group, 19-24 to 65+.
+      - name: marital_status_code
+        description: Marital status code (A, B, U). Meaning of each code not confirmed.
+      - name: income_desc
+        description: Income band, Under 15K to 250K+.
+      - name: homeowner_desc
+        description: Homeowner or renter. The source also has Unknown.
+      - name: hh_comp_desc
+        description: Household make-up, like 2 Adults No Kids. The source also has Unknown.
+      - name: household_size_desc
+        description: Number of people, 1 to 5+.
+      - name: kid_category_desc
+        description: Number of children, 1, 2, 3+ or None/Unknown.
+      - name: has_demographics
+        description: 1 when the household has demographics. Tells a missing household from an Unknown in the source.
+
+  - name: dim_campaign
+    description: One row per campaign (campaign_id). Campaigns overlap in time.
+    columns:
+      - name: campaign_id
+        data_tests: [not_null, unique]
+      - name: campaign_type
+        description: TypeA, TypeB or TypeC.
+      - name: start_day
+        description: First day, as a day number in the source.
+      - name: end_day
+        description: Last day, as a day number in the source.
+      - name: start_date
+        description: Calendar date of start_day.
+      - name: end_date
+        description: Calendar date of end_day.
+
+  - name: dim_coupon
+    description: One row per coupon in a campaign (coupon_key). Joins fct_coupon_redemptions to bridge_coupon_product.
+    columns:
+      - name: coupon_key
+        description: coupon_upc and campaign_id joined with a dash.
+        data_tests: [not_null, unique]
+      - name: coupon_upc
+        description: Coupon code. The same code can be in more than one campaign.
+        data_tests: [not_null]
+      - name: campaign_id
+        data_tests: [not_null]
+
+  - name: bridge_coupon_product
+    description: One row per coupon, product and campaign (coupon_upc + product_id + campaign_id). Count redemptions before joining it, because one coupon covers many products.
+    columns:
+      - name: coupon_upc
+        data_tests: [not_null]
+      - name: product_id
+        description: Product the coupon applies to.
+        data_tests: [not_null]
+      - name: campaign_id
+        data_tests: [not_null]
+      - name: coupon_key
+        description: Joins to dim_coupon.
+        data_tests: [not_null]
+
+  - name: fct_campaign_households
+    description: One row per household that got a campaign (household_key + campaign_id), also when it used no coupon.
+    columns:
+      - name: household_key
+        data_tests: [not_null]
+      - name: campaign_id
+        data_tests: [not_null]
+      - name: redemption_count
+        description: Coupons of this campaign the household used, 0 when none.
+      - name: has_redeemed
+        description: 1 when the household used at least one coupon of this campaign.
+      - name: first_redemption_day
+        description: Day number of the first use, NULL when none.
+
+  - name: fct_coupon_redemptions
+    description: One row per coupon used by one household on one day (household_key + redemption_day + coupon_upc + campaign_id).
+    columns:
+      - name: household_key
+        data_tests: [not_null]
+      - name: campaign_id
+        data_tests: [not_null]
+      - name: coupon_upc
+        data_tests: [not_null]
+      - name: redemption_day
+        description: Day number in the source.
+        data_tests: [not_null]
+      - name: redemption_date
+        description: Calendar date of redemption_day.
+      - name: bought_again
+        description: 1 when the household bought any product of the coupon in the 56 days after the day of use, 0 when not, NULL when fewer than 56 days of data follow.
+      - name: coupon_key
+        description: Joins to dim_coupon.
+        data_tests: [not_null]

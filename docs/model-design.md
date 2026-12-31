@@ -71,7 +71,7 @@ Brand trong dữ liệu chỉ có hai giá trị là National và Private, nên 
 
 ROI cần seed `promo_assumptions` (ngành hàng, margin, chi phí khuyến mãi theo % doanh số).
 
-`bought_again` để NULL khi phía sau lần dùng coupon chưa đủ 8 tuần dữ liệu.
+`bought_again` = 1 nếu từ ngày hôm sau đến hết 56 ngày sau khi dùng coupon, hộ đó mua bất kỳ sản phẩm nào của coupon (cùng `coupon_upc` và `campaign_id`), không cần đúng món đã mua lúc dùng. 0 nếu không mua. NULL nếu ngày dùng + 56 vượt quá ngày cuối có dữ liệu.
 
 Gold để `table`, chạy lại hết mỗi lần. Chậm quá mới đổi sang incremental.
 
@@ -107,4 +107,4 @@ Tính ngày 31/12/2026 bằng DuckDB trên file gốc: tuần 17-101, bỏ xăng
 - [x] Bao nhiêu % dòng khuyến mãi có dưới 4 tuần không khuyến mãi: 18,9% số dòng, 20,9% doanh số khuyến mãi. Giữ quy tắc 4 trong 8 tuần
 - [ ] `fct_promo_uplift` có giữ các dòng mà cả doanh số và baseline bằng 0 hay không (khoảng 26 triệu dòng, không làm đổi tổng uplift)
 - [ ] Chi phí khuyến mãi giả định theo % doanh số, và margin theo ngành hàng
-- [ ] “Mua lại” = mua lại sản phẩm của coupon trong 8 tuần sau khi dùng
+- [x] “Mua lại”: mua bất kỳ sản phẩm nào của coupon, từ ngày hôm sau đến hết 56 ngày (chốt 31/12)
