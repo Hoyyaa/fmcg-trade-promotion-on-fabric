@@ -131,3 +131,53 @@ models:
         description: 1 when sales_value is 0 but quantity is not (DQ-05).
       - name: is_positive_retail_disc
         description: 1 when retail_disc is positive (DQ-06).
+
+  - name: fct_promo_uplift
+    description: >
+      One row per product, store and week on promotion (product_id + store_id + week_no), also when nothing was sold.
+      Uplift % = total incremental / total baseline, calculated in Power BI. Never average it by row.
+    columns:
+      - name: product_id
+        data_tests: [not_null]
+      - name: store_id
+        data_tests: [not_null]
+      - name: week_no
+        data_tests: [not_null]
+      - name: display_code
+        description: Place in the store. 0 means no display, M more than one place.
+      - name: mailer_code
+        description: Place in the printed ad. 0 means not in the ad, M more than one place.
+      - name: has_display
+        description: 1 when on display.
+      - name: has_mailer
+        description: 1 when in the ad.
+      - name: sales_value
+        description: Sales in the promotion week, 0 when nothing was sold.
+      - name: quantity
+        description: Units sold in the promotion week, 0 when nothing was sold.
+      - name: retail_disc
+        description: Loyalty card discount, normally negative.
+      - name: coupon_disc
+        description: Manufacturer coupon, zero or negative.
+      - name: coupon_match_disc
+        description: Extra discount when the retailer matches the coupon, zero or negative.
+      - name: regular_sales_value
+        description: Sales at the regular price, sales_value - retail_disc - coupon_match_disc. Divide by it for Discount %.
+      - name: baseline_sales_value
+        description: Normal weekly sales, NULL when not_enough_data.
+      - name: baseline_quantity
+        description: Normal weekly units, NULL when not_enough_data.
+      - name: non_promo_week_count
+        description: Weeks used for the baseline.
+      - name: baseline_status
+        description: ok, or not_enough_data when there are fewer than 4 weeks without promotion.
+        data_tests: [not_null]
+      - name: incremental_sales_value
+        description: sales_value - baseline_sales_value, NULL when not_enough_data.
+      - name: incremental_quantity
+        description: quantity - baseline_quantity, NULL when not_enough_data.
+      - name: is_new_product
+        description: 1 when the first sale of the product in any store is in the 8 weeks before, so the baseline is too low.
+      - name: is_uplift_scope
+        description: 1 for weeks 17 to 101 and not fuel. Filter on it for uplift.
+        data_tests: [not_null]
