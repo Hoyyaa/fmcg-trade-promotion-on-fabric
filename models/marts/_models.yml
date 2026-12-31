@@ -50,3 +50,18 @@ models:
         description: First week with sales in the store.
       - name: last_week_no
         description: Last week with sales in the store.
+
+  - name: dim_week
+    description: One row per week (week_no), 1 to 102. For tables by week, because dim_date has several rows per week.
+    columns:
+      - name: week_no
+        description: Week number in the source.
+        data_tests: [not_null, unique]
+      - name: week_start_date
+        description: First date of the week.
+      - name: week_end_date
+        description: Last date of the week. Week 102 ends one day early, where the data stops.
+      - name: month_start_date
+        description: First day of the month that week_start_date is in.
+      - name: is_uplift_week
+        description: 1 for weeks 17 to 101, the weeks used for uplift.
