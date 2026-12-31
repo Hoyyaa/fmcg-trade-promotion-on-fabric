@@ -259,3 +259,23 @@ models:
         description: 1 when the household used at least one coupon of this campaign.
       - name: first_redemption_day
         description: Day number of the first use, NULL when none.
+
+  - name: fct_coupon_redemptions
+    description: One row per coupon used by one household on one day (household_key + redemption_day + coupon_upc + campaign_id).
+    columns:
+      - name: household_key
+        data_tests: [not_null]
+      - name: campaign_id
+        data_tests: [not_null]
+      - name: coupon_upc
+        data_tests: [not_null]
+      - name: redemption_day
+        description: Day number in the source.
+        data_tests: [not_null]
+      - name: redemption_date
+        description: Calendar date of redemption_day.
+      - name: bought_again
+        description: 1 when the household bought any product of the coupon in the 56 days after the day of use, 0 when not, NULL when fewer than 56 days of data follow.
+      - name: coupon_key
+        description: Joins to dim_coupon.
+        data_tests: [not_null]
