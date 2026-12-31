@@ -245,3 +245,17 @@ models:
       - name: coupon_key
         description: Joins to dim_coupon.
         data_tests: [not_null]
+
+  - name: fct_campaign_households
+    description: One row per household that got a campaign (household_key + campaign_id), also when it used no coupon.
+    columns:
+      - name: household_key
+        data_tests: [not_null]
+      - name: campaign_id
+        data_tests: [not_null]
+      - name: redemption_count
+        description: Coupons of this campaign the household used, 0 when none.
+      - name: has_redeemed
+        description: 1 when the household used at least one coupon of this campaign.
+      - name: first_redemption_day
+        description: Day number of the first use, NULL when none.
