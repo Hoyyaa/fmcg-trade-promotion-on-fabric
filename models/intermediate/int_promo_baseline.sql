@@ -23,7 +23,9 @@ promo_weeks as (
 
 -- weekly sales without promotion, only where the store has promotion data
 non_promo_sales as (
-    select s.product_id, s.store_id, s.week_no, s.sales_value, s.quantity
+    select s.product_id, s.store_id, s.week_no, s.sales_value, s.quantity,
+        -- discounts are negative, so subtracting adds them back
+        s.sales_value - s.retail_disc - s.coupon_match_disc as regular_sales_value
     from {{ ref('int_sales_weekly') }} as s
     join {{ ref('int_store_week_coverage') }} as c
         on s.store_id = c.store_id and s.week_no = c.week_no and c.has_promotion_data = 1
@@ -34,7 +36,8 @@ non_promo_sales as (
 
 -- those sales added up over the 8 weeks before
 non_promo_totals as (
-    select p.product_id, p.store_id, p.week_no, sum(n.sales_value) as sales_value, sum(n.quantity) as quantity
+    select p.product_id, p.store_id, p.week_no, sum(n.sales_value) as sales_value, sum(n.quantity) as quantity,
+        sum(n.regular_sales_value) as regular_sales_value
     from {{ ref('int_promotions') }} as p
     join non_promo_sales as n
         on p.product_id = n.product_id and p.store_id = n.store_id
@@ -52,6 +55,7 @@ joined as (
         coalesce(s.quantity, 0) as quantity,
         coalesce(k.known_week_count, 0) - coalesce(w.promo_week_count, 0) as non_promo_week_count,
         coalesce(t.sales_value, 0) as non_promo_sales_value,
+        coalesce(t.regular_sales_value, 0) as non_promo_regular_sales_value,
         cast(coalesce(t.quantity, 0) as decimal(18, 2)) as non_promo_quantity
     from {{ ref('int_promotions') }} as p
     left join {{ ref('int_sales_weekly') }} as s
@@ -75,6 +79,8 @@ select
     -- total / number of weeks, not avg(): a week with no sales has no row but counts as 0
     case when non_promo_week_count >= 4
         then cast(non_promo_sales_value / non_promo_week_count as decimal(18, 6)) end as baseline_sales_value,
+    case when non_promo_week_count >= 4
+        then cast(non_promo_regular_sales_value / non_promo_week_count as decimal(18, 6)) end as baseline_regular_sales_value,
     case when non_promo_week_count >= 4
         then cast(non_promo_quantity / non_promo_week_count as decimal(18, 6)) end as baseline_quantity
 from joined

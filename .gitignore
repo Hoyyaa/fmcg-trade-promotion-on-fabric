@@ -9,3 +9,6 @@ logs/
 # Bí mật
 profiles.yml
 .env
+
+# Power BI backups
+powerbi/backup/
