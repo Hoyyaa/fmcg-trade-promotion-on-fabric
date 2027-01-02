@@ -97,5 +97,7 @@ models:
         data_tests: [not_null]
       - name: baseline_sales_value
         description: Normal weekly sales, NULL when not_enough_data. Use it in totals, most rows are 0.
+      - name: baseline_regular_sales_value
+        description: Same as baseline_sales_value but at the regular price, NULL when not_enough_data. The gap between the two is the discount of a normal week.
       - name: baseline_quantity
         description: Normal weekly units, NULL when not_enough_data.

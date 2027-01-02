@@ -16,6 +16,7 @@ select
     -- discounts are negative, so subtracting adds them back
     b.sales_value - coalesce(s.retail_disc, 0) - coalesce(s.coupon_match_disc, 0) as regular_sales_value,
     b.baseline_sales_value,
+    b.baseline_regular_sales_value,
     b.baseline_quantity,
     b.non_promo_week_count,
     b.baseline_status,

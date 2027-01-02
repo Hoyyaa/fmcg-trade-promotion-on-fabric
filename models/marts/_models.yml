@@ -234,6 +234,8 @@ models:
         description: Sales at the regular price, sales_value - retail_disc - coupon_match_disc. Divide by it for Discount %.
       - name: baseline_sales_value
         description: Normal weekly sales, NULL when not_enough_data.
+      - name: baseline_regular_sales_value
+        description: Same as baseline_sales_value but at the regular price, NULL when not_enough_data. Minus baseline_sales_value, it is the discount of a normal week.
       - name: baseline_quantity
         description: Normal weekly units, NULL when not_enough_data.
       - name: non_promo_week_count

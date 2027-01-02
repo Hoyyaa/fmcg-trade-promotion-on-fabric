@@ -35,7 +35,7 @@ Intermediate, phần gộp và tính toán:
 | `int_promotions` | sản phẩm + cửa hàng + tuần | Gộp key lặp: `display_code`, `mailer_code`, `has_display`, `has_mailer`. Incremental theo tuần |
 | `int_sales_weekly` | sản phẩm + cửa hàng + tuần | Doanh số, số lượng, từng loại giảm giá, số giỏ, số hộ |
 | `int_store_week_coverage` | cửa hàng + tuần | Có dữ liệu khuyến mãi hay không, và số sản phẩm khuyến mãi (`promoted_product_count`) để thấy tuần thiếu dữ liệu |
-| `int_promo_baseline` | dòng khuyến mãi | Doanh số tuần đó, baseline theo tiền và theo số lượng, lý do nếu không tính được. Để `table`, vì load lại một tuần làm đổi baseline của 8 tuần sau đó |
+| `int_promo_baseline` | dòng khuyến mãi | Doanh số tuần đó, baseline theo tiền, theo giá gốc và theo số lượng, lý do nếu không tính được. Để `table`, vì load lại một tuần làm đổi baseline của 8 tuần sau đó |
 
 **Gộp mã vị trí.** Key chỉ có một mã thì giữ đúng mã đó, không có thì `0`. Key có nhiều mã khác nhau thì ghi `M` (nhiều vị trí), xem từng mã ở `stg_promotions`. Có 15.245 key bị lặp trên gần 36,8 triệu dòng, nhưng chỉ 9 key có nhiều mã khác nhau, đều là mailer `A` và `D`.
 
@@ -52,7 +52,7 @@ end as display_code
 | Bảng | Một dòng là | Dùng để |
 | --- | --- | --- |
 | `fct_sales` | sản phẩm trong giỏ hàng | DA tự tìm pattern: đủ hộ, giỏ, ngày, giờ, số lượng, từng loại giảm giá, mã vị trí, trạng thái khuyến mãi, cờ DQ-04, DQ-05, DQ-06 |
-| `fct_promo_uplift` | sản phẩm + cửa hàng + tuần có khuyến mãi | Câu 1-3: doanh số, baseline, phần tăng thêm, % giảm giá, mã vị trí |
+| `fct_promo_uplift` | sản phẩm + cửa hàng + tuần có khuyến mãi | Câu 1-3: doanh số, baseline, baseline theo giá gốc, phần tăng thêm, % giảm giá, mã vị trí |
 | `fct_campaign_households` | hộ được nhận campaign | Câu 4: bao nhiêu hộ nhận mà không dùng coupon |
 | `fct_coupon_redemptions` | một lần dùng coupon | Câu 4: ai dùng, khi nào |
 | `bridge_coupon_product` | coupon + sản phẩm + campaign | Câu 4: có mua lại sản phẩm của coupon không |
@@ -78,6 +78,7 @@ Gold để `table`, chạy lại hết mỗi lần. Chậm quá mới đổi san
 ## Chỗ dễ sai
 
 - **Baseline** = tổng doanh số các tuần không khuyến mãi / số tuần không khuyến mãi, trong 8 tuần trước. Tuần không bán được gì thì không có dòng nào, nên dùng `AVG` sẽ ra số quá cao.
+- **Baseline theo giá gốc** (`baseline_regular_sales_value`) tính y như baseline, nhưng trên doanh số giá gốc. Tuần không khuyến mãi vẫn giảm giá khoảng 14%, nên cột này cho biết tuần khuyến mãi giảm thêm bao nhiêu so với bình thường.
 - **Dưới 4 tuần không khuyến mãi** thì baseline để trống và ghi “chưa đủ dữ liệu”, dòng vẫn giữ.
 - **Khuyến mãi mà không bán được gì** vẫn phải có trong `fct_promo_uplift` với doanh số 0. Bỏ đi thì uplift đẹp hơn thực tế. Vì vậy bảng này rất lớn, tối đa gần 36,8 triệu dòng.
 - **Sản phẩm mới bán lần đầu** trong 8 tuần đó có baseline thấp giả, nên cần thêm cờ sản phẩm mới.
